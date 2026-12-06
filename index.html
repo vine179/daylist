@@ -103,12 +103,13 @@
 
     .composer {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 15px;
       border-bottom: 1px solid var(--line);
     }
 
-    .composer input {
+    .composer > input {
       min-width: 0;
       flex: 1;
       padding: 0 5px;
@@ -119,7 +120,75 @@
       font-size: 15px;
     }
 
-    .composer input::placeholder { color: #a4a8a1; }
+    .category-picker {
+      display: flex;
+      width: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 3px 0;
+    }
+
+    .category-create {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+    }
+
+    .category-create input {
+      width: 112px;
+      min-width: 0;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .category-create input::placeholder { color: var(--muted); }
+
+    .category-create button {
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .category-create button:hover { border-color: var(--muted); }
+
+    .category-hint {
+      margin-right: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .category-chip {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1.2;
+      transition: background .16s ease, color .16s ease, border-color .16s ease;
+    }
+
+    .category-chip:hover { border-color: var(--muted); color: var(--ink); }
+    .category-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+    .category-chip[data-color="0"][aria-pressed="true"] { border-color: #527a60; background: #527a60; color: #fff; }
+    .category-chip[data-color="1"][aria-pressed="true"] { border-color: #527092; background: #527092; color: #fff; }
+    .category-chip[data-color="2"][aria-pressed="true"] { border-color: #987b43; background: #987b43; color: #fff; }
+    .category-chip[data-color="3"][aria-pressed="true"] { border-color: #806398; background: #806398; color: #fff; }
+    .category-chip[data-color="4"][aria-pressed="true"] { border-color: #a36355; background: #a36355; color: #fff; }
+    .category-chip[data-color="5"][aria-pressed="true"] { border-color: #4f817a; background: #4f817a; color: #fff; }
+
+    .composer > input::placeholder { color: #a4a8a1; }
 
     .add-button {
       display: inline-flex;
@@ -143,17 +212,23 @@
     .add-button svg { width: 16px; height: 16px; }
 
     .toolbar {
-      display: flex;
-      min-height: 57px;
-      align-items: center;
-      justify-content: space-between;
+      display: grid;
       gap: 12px;
       padding: 0 18px;
       border-bottom: 1px solid var(--line);
     }
 
+    .toolbar-main {
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .filters {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 4px;
     }
@@ -172,6 +247,20 @@
 
     .filter:hover { color: var(--ink); }
     .filter[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); }
+
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 0 0 12px;
+    }
+
+    .category-filter-label {
+      margin-right: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
 
     .task-count {
       color: var(--muted);
@@ -243,6 +332,51 @@
     }
 
     .task.is-complete .task-title { color: var(--muted); text-decoration: line-through; text-decoration-color: #b3b8b0; }
+
+    .task-details {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 10px 0;
+    }
+
+    .task-details .task-title { flex: initial; }
+
+    .task-badges {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .task-badges[hidden] { display: none; }
+
+    .category-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .category-color-0 { background: #e4efe6; color: #355b42; }
+    .category-color-1 { background: #e5eef5; color: #385c7a; }
+    .category-color-2 { background: #f3ead7; color: #765921; }
+    .category-color-3 { background: #eee8f5; color: #665080; }
+    .category-color-4 { background: #f5e8e4; color: #8a4c40; }
+    .category-color-5 { background: #e3efed; color: #3d6662; }
+
+    .category-chip.category-color-0:not([aria-pressed="true"]) { border-color: #d3e2d6; color: #527a60; }
+    .category-chip.category-color-1:not([aria-pressed="true"]) { border-color: #d5e2ed; color: #527092; }
+    .category-chip.category-color-2:not([aria-pressed="true"]) { border-color: #e8dfcc; color: #987b43; }
+    .category-chip.category-color-3:not([aria-pressed="true"]) { border-color: #e3d9ee; color: #806398; }
+    .category-chip.category-color-4:not([aria-pressed="true"]) { border-color: #eedbd6; color: #a36355; }
+    .category-chip.category-color-5:not([aria-pressed="true"]) { border-color: #d3e5e2; color: #4f817a; }
 
     .delete-button {
       display: grid;
@@ -367,12 +501,25 @@
       .task-check { border-color: #595959; }
       .delete-button:hover { background: #383838; }
       .task.is-complete .task-title { text-decoration-color: #686868; }
+      .category-color-0 { background: #293d2d; color: #b7d4be; }
+      .category-color-1 { background: #293845; color: #b5cce0; }
+      .category-color-2 { background: #413722; color: #e2d0a6; }
+      .category-color-3 { background: #392e43; color: #d3c0e4; }
+      .category-color-4 { background: #432e2b; color: #e4c0b9; }
+      .category-color-5 { background: #293c39; color: #b5d4ce; }
+      .category-chip.category-color-0:not([aria-pressed="true"]) { border-color: #3c5742; color: #b7d4be; }
+      .category-chip.category-color-1:not([aria-pressed="true"]) { border-color: #3b5062; color: #b5cce0; }
+      .category-chip.category-color-2:not([aria-pressed="true"]) { border-color: #5a4d32; color: #e2d0a6; }
+      .category-chip.category-color-3:not([aria-pressed="true"]) { border-color: #51425e; color: #d3c0e4; }
+      .category-chip.category-color-4:not([aria-pressed="true"]) { border-color: #5e403b; color: #e4c0b9; }
+      .category-chip.category-color-5:not([aria-pressed="true"]) { border-color: #3a554f; color: #b5d4ce; }
     }
 
     @media (max-width: 430px) {
       body { padding: 38px 16px 32px; }
       .brand { margin-bottom: 34px; }
-      .toolbar { padding: 0 12px; }
+      .toolbar { padding: 0 12px; gap: 5px; }
+      .toolbar-main { gap: 6px; }
       .filter { padding-inline: 8px; }
       .task-list { padding-inline: 14px; }
       .card-footer { padding-inline: 14px; }
@@ -402,15 +549,23 @@
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           Add task
         </button>
+        <div class="category-picker" id="new-task-categories" aria-label="Categories for new task"></div>
+        <div class="category-create">
+          <input id="new-category-input" type="text" maxlength="32" placeholder="New category" aria-label="New category" autocomplete="off">
+          <button id="create-category" type="button">Create</button>
+        </div>
       </form>
 
       <div class="toolbar">
-        <div class="filters" role="group" aria-label="Filter tasks">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="filter" type="button" data-filter="active" aria-pressed="false">To do</button>
-          <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done</button>
+        <div class="toolbar-main">
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter" type="button" data-filter="active" aria-pressed="false">To do</button>
+            <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done</button>
+          </div>
+          <span class="task-count" id="task-count" aria-live="polite"></span>
         </div>
-        <span class="task-count" id="task-count" aria-live="polite"></span>
+        <div class="category-filters" id="category-filters" role="group" aria-label="Filter by category"></div>
       </div>
 
       <div class="task-list" id="task-list" aria-live="polite"></div>
@@ -428,10 +583,13 @@
   <script>
     (() => {
       const STORAGE_KEY = "daylist.tasks.v1";
+      const CATEGORY_STORAGE_KEY = "daylist.categories.v1";
+      const starterCategories = ["Home", "Work", "Alex"];
+      let categories = loadCategories();
       const starterTasks = [
-        { id: "starter-plan", title: "Plan the week with a fresh perspective", completed: false },
-        { id: "starter-walk", title: "Take a proper lunch break and get outside", completed: false },
-        { id: "starter-water", title: "Water the little plants by the window", completed: true }
+        { id: "starter-plan", title: "Plan the week with a fresh perspective", completed: false, categories: ["Work"] },
+        { id: "starter-walk", title: "Take a proper lunch break and get outside", completed: false, categories: ["Alex"] },
+        { id: "starter-water", title: "Water the little plants by the window", completed: true, categories: ["Home"] }
       ];
       const form = document.querySelector("#task-form");
       const input = document.querySelector("#task-input");
@@ -440,9 +598,45 @@
       const progressLabel = document.querySelector("#progress-label");
       const progressBar = document.querySelector("#progress-bar");
       const clearButton = document.querySelector("#clear-completed");
+      const newTaskCategories = document.querySelector("#new-task-categories");
+      const newCategoryInput = document.querySelector("#new-category-input");
+      const createCategoryAction = document.querySelector("#create-category");
+      const categoryFilters = document.querySelector("#category-filters");
       const filters = [...document.querySelectorAll(".filter")];
       let activeFilter = "all";
+      let activeCategory = "all";
+      const selectedCategories = new Set();
       let tasks = loadTasks();
+
+      function loadCategories() {
+        try {
+          const saved = localStorage.getItem(CATEGORY_STORAGE_KEY);
+          if (saved === null) return [...starterCategories];
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Saved categories are not a list.");
+          const seen = new Set();
+          return [...starterCategories, ...parsed]
+            .filter(category => typeof category === "string")
+            .map(category => category.trim().slice(0, 32))
+            .filter(category => {
+              const normalized = category.toLocaleLowerCase();
+              if (!category || seen.has(normalized)) return false;
+              seen.add(normalized);
+              return true;
+            });
+        } catch (error) {
+          console.error("Could not load saved categories.", error);
+          return [...starterCategories];
+        }
+      }
+
+      function saveCategories() {
+        try {
+          localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categories));
+        } catch (error) {
+          console.error("Could not save categories to localStorage.", error);
+        }
+      }
 
       function loadTasks() {
         try {
@@ -450,11 +644,18 @@
           if (saved === null) return starterTasks.map(task => ({ ...task }));
           const parsed = JSON.parse(saved);
           if (!Array.isArray(parsed)) throw new Error("Saved tasks are not a list.");
-          return parsed.filter(task =>
-            task && typeof task.id === "string" &&
-            typeof task.title === "string" &&
-            typeof task.completed === "boolean"
-          );
+          return parsed
+            .filter(task =>
+              task && typeof task.id === "string" &&
+              typeof task.title === "string" &&
+              typeof task.completed === "boolean"
+            )
+            .map(task => ({
+              ...task,
+              categories: Array.isArray(task.categories)
+                ? [...new Set(task.categories.filter(category => categories.includes(category)))]
+                : []
+            }));
         } catch (error) {
           console.error("Could not load saved tasks.", error);
           return starterTasks.map(task => ({ ...task }));
@@ -478,6 +679,67 @@
         shape.setAttribute("d", path);
         svg.append(shape);
         return svg;
+      }
+
+      function createCategoryButton(category, selected, onClick) {
+        const button = document.createElement("button");
+        const color = categories.indexOf(category);
+        button.className = `category-chip${color >= 0 ? ` category-color-${color % 6}` : ""}`;
+        button.type = "button";
+        button.textContent = category;
+        if (color >= 0) button.dataset.color = String(color % 6);
+        button.setAttribute("aria-pressed", String(selected));
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function renderNewTaskCategories() {
+        const label = document.createElement("span");
+        label.className = "category-hint";
+        label.textContent = "CATEGORIES";
+        const buttons = categories.map(category =>
+          createCategoryButton(category, selectedCategories.has(category), () => {
+            if (selectedCategories.has(category)) selectedCategories.delete(category);
+            else selectedCategories.add(category);
+            renderNewTaskCategories();
+          })
+        );
+        newTaskCategories.replaceChildren(label, ...buttons);
+      }
+
+      function addCategory() {
+        const name = newCategoryInput.value.trim().slice(0, 32);
+        if (!name) {
+          newCategoryInput.focus();
+          return;
+        }
+        const existing = categories.find(category => category.toLocaleLowerCase() === name.toLocaleLowerCase());
+        const category = existing || name;
+        if (!existing) {
+          categories.push(category);
+          saveCategories();
+        }
+        selectedCategories.add(category);
+        newCategoryInput.value = "";
+        renderNewTaskCategories();
+        newCategoryInput.focus();
+      }
+
+      function renderCategoryFilters() {
+        const label = document.createElement("span");
+        label.className = "category-filter-label";
+        label.textContent = "CATEGORY";
+        const allButton = createCategoryButton("All", activeCategory === "all", () => {
+          activeCategory = "all";
+          render();
+        });
+        const buttons = categories.map(category =>
+          createCategoryButton(category, activeCategory === category, () => {
+            activeCategory = activeCategory === category ? "all" : category;
+            render();
+          })
+        );
+        categoryFilters.replaceChildren(label, allButton, ...buttons);
       }
 
       function createEmptyState() {
@@ -524,6 +786,25 @@
         title.className = "task-title";
         title.textContent = task.title;
 
+        const details = document.createElement("div");
+        details.className = "task-details";
+        details.append(title);
+
+        const badges = document.createElement("div");
+        badges.className = "task-badges";
+        badges.setAttribute("aria-label", "Task categories");
+        function renderTaskBadges() {
+          const taskBadges = task.categories.map(category => {
+            const badge = document.createElement("span");
+            badge.className = `category-badge category-color-${categories.indexOf(category) % 6}`;
+            badge.textContent = category;
+            return badge;
+          });
+          badges.replaceChildren(...taskBadges);
+          badges.hidden = taskBadges.length === 0;
+        }
+        renderTaskBadges();
+
         const remove = document.createElement("button");
         remove.className = "delete-button";
         remove.type = "button";
@@ -535,17 +816,19 @@
           render();
         });
 
-        row.append(checkWrap, title, remove);
+        row.append(checkWrap, details, badges, remove);
         return row;
       }
 
       function render() {
         const visibleTasks = tasks.filter(task =>
-          activeFilter === "all" ||
-          (activeFilter === "active" && !task.completed) ||
-          (activeFilter === "completed" && task.completed)
+          (activeFilter === "all" ||
+            (activeFilter === "active" && !task.completed) ||
+            (activeFilter === "completed" && task.completed)) &&
+          (activeCategory === "all" || task.categories.includes(activeCategory))
         );
         list.replaceChildren(...(visibleTasks.length ? visibleTasks.map(createTask) : [createEmptyState()]));
+        renderCategoryFilters();
         const remaining = tasks.filter(task => !task.completed).length;
         const completed = tasks.length - remaining;
         count.textContent = `${remaining} ${remaining === 1 ? "left" : "left"}`;
@@ -564,12 +847,28 @@
           input.focus();
           return;
         }
-        tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, title, completed: false });
+        tasks.unshift({
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          title,
+          completed: false,
+          categories: [...selectedCategories]
+        });
         input.value = "";
+        selectedCategories.clear();
         activeFilter = "all";
+        activeCategory = "all";
+        renderNewTaskCategories();
         saveTasks();
         render();
         input.focus();
+      });
+
+      createCategoryAction.addEventListener("click", addCategory);
+      newCategoryInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          addCategory();
+        }
       });
 
       filters.forEach(button => button.addEventListener("click", () => {
@@ -583,6 +882,7 @@
         render();
       });
 
+      renderNewTaskCategories();
       render();
     })();
   </script>
