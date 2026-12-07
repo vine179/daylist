@@ -125,19 +125,36 @@
       width: 100%;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       padding: 2px 3px 0;
     }
 
-    .category-create {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-left: auto;
+    .add-category {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
     }
 
-    .category-create input {
-      width: 112px;
+    .add-category:hover { background: var(--accent-soft); color: var(--ink); }
+    .add-category svg { width: 15px; height: 15px; }
+    .manage-categories svg path {
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+
+    .category-create-input {
+      width: 120px;
       min-width: 0;
       padding: 5px 8px;
       border: 1px solid var(--line);
@@ -147,25 +164,65 @@
       font-size: 11px;
     }
 
-    .category-create input::placeholder { color: var(--muted); }
-
-    .category-create button {
-      padding: 5px 8px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--ink);
-      cursor: pointer;
-      font-size: 11px;
-    }
-
-    .category-create button:hover { border-color: var(--muted); }
+    .category-create-input::placeholder { color: var(--muted); }
 
     .category-hint {
       margin-right: 3px;
       color: var(--muted);
       font-size: 11px;
     }
+
+    .category-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .category-option .category-chip { padding-inline: 6px; border-color: transparent; }
+    .category-actions {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 2px;
+      align-self: center;
+      margin-left: auto;
+    }
+    .category-option .delete-category {
+      visibility: hidden;
+      opacity: 0;
+      width: 0;
+      flex: 0 0 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: width .14s ease, flex-basis .14s ease, opacity .14s ease, background .14s ease, color .14s ease;
+    }
+
+    .category-picker.is-managing .category-option .delete-category {
+      visibility: visible;
+      opacity: 1;
+      width: 20px;
+      flex-basis: 20px;
+      pointer-events: auto;
+    }
+
+    .delete-category {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .delete-category:hover { background: var(--accent-soft); color: var(--ink); }
 
     .category-chip {
       padding: 5px 9px;
@@ -550,10 +607,6 @@
           Add task
         </button>
         <div class="category-picker" id="new-task-categories" aria-label="Categories for new task"></div>
-        <div class="category-create">
-          <input id="new-category-input" type="text" maxlength="32" placeholder="New category" aria-label="New category" autocomplete="off">
-          <button id="create-category" type="button">Create</button>
-        </div>
       </form>
 
       <div class="toolbar">
@@ -599,12 +652,14 @@
       const progressBar = document.querySelector("#progress-bar");
       const clearButton = document.querySelector("#clear-completed");
       const newTaskCategories = document.querySelector("#new-task-categories");
-      const newCategoryInput = document.querySelector("#new-category-input");
-      const createCategoryAction = document.querySelector("#create-category");
       const categoryFilters = document.querySelector("#category-filters");
       const filters = [...document.querySelectorAll(".filter")];
       let activeFilter = "all";
       let activeCategory = "all";
+      let categoryCreateOpen = false;
+      let categoryManageOpen = false;
+      let pendingCategoryName = "";
+      let newCategoryInput = null;
       const selectedCategories = new Set();
       let tasks = loadTasks();
 
@@ -615,7 +670,7 @@
           const parsed = JSON.parse(saved);
           if (!Array.isArray(parsed)) throw new Error("Saved categories are not a list.");
           const seen = new Set();
-          return [...starterCategories, ...parsed]
+          return parsed
             .filter(category => typeof category === "string")
             .map(category => category.trim().slice(0, 32))
             .filter(category => {
@@ -694,23 +749,101 @@
       }
 
       function renderNewTaskCategories() {
+        newTaskCategories.classList.toggle("is-managing", categoryManageOpen);
         const label = document.createElement("span");
         label.className = "category-hint";
         label.textContent = "CATEGORIES";
-        const buttons = categories.map(category =>
-          createCategoryButton(category, selectedCategories.has(category), () => {
+        const options = categories.map(category => {
+          const option = document.createElement("span");
+          option.className = "category-option";
+          const selectButton = createCategoryButton(category, selectedCategories.has(category), () => {
             if (selectedCategories.has(category)) selectedCategories.delete(category);
             else selectedCategories.add(category);
             renderNewTaskCategories();
-          })
-        );
-        newTaskCategories.replaceChildren(label, ...buttons);
+          });
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete-category";
+          deleteButton.type = "button";
+          deleteButton.textContent = "×";
+          deleteButton.setAttribute("aria-label", `Delete ${category} category`);
+          deleteButton.title = `Delete ${category} category`;
+          deleteButton.addEventListener("click", () => {
+            if (!window.confirm(`Delete "${category}" category? It will be removed from all tasks.`)) return;
+            categories = categories.filter(item => item !== category);
+            tasks.forEach(task => {
+              task.categories = task.categories.filter(item => item !== category);
+            });
+            selectedCategories.delete(category);
+            if (activeCategory === category) activeCategory = "all";
+            saveCategories();
+            saveTasks();
+            renderNewTaskCategories();
+            render();
+          });
+          option.append(selectButton, deleteButton);
+          return option;
+        });
+        const addButton = document.createElement("button");
+        addButton.className = "add-category";
+        addButton.type = "button";
+        addButton.textContent = "+";
+        addButton.setAttribute("aria-label", "Create category");
+        addButton.setAttribute("aria-expanded", String(categoryCreateOpen));
+        addButton.addEventListener("click", () => {
+          categoryCreateOpen = !categoryCreateOpen;
+          renderNewTaskCategories();
+          if (categoryCreateOpen) newCategoryInput.focus();
+        });
+        const manageButton = document.createElement("button");
+        manageButton.className = "add-category manage-categories";
+        manageButton.type = "button";
+        manageButton.setAttribute("aria-label", "Manage categories");
+        manageButton.setAttribute("aria-pressed", String(categoryManageOpen));
+        manageButton.title = categoryManageOpen ? "Done managing categories" : "Manage categories";
+        manageButton.append(iconSvg("M4 16l1-4L14 3l3 3-9 9-4 1z"));
+        manageButton.addEventListener("click", () => {
+          categoryManageOpen = !categoryManageOpen;
+          renderNewTaskCategories();
+        });
+
+        const categoryActions = document.createElement("span");
+        categoryActions.className = "category-actions";
+        categoryActions.append(addButton, manageButton);
+        const children = [label, ...options, categoryActions];
+        if (categoryCreateOpen) {
+          newCategoryInput = document.createElement("input");
+          newCategoryInput.className = "category-create-input";
+          newCategoryInput.type = "text";
+          newCategoryInput.maxLength = 32;
+          newCategoryInput.placeholder = "Category name";
+          newCategoryInput.setAttribute("aria-label", "New category");
+          newCategoryInput.autocomplete = "off";
+          newCategoryInput.value = pendingCategoryName;
+          newCategoryInput.addEventListener("input", () => {
+            pendingCategoryName = newCategoryInput.value;
+          });
+          newCategoryInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.stopPropagation();
+              addCategory();
+            } else if (event.key === "Escape") {
+              categoryCreateOpen = false;
+              pendingCategoryName = "";
+              renderNewTaskCategories();
+            }
+          });
+          children.push(newCategoryInput);
+        } else {
+          newCategoryInput = null;
+        }
+        newTaskCategories.replaceChildren(...children);
       }
 
       function addCategory() {
-        const name = newCategoryInput.value.trim().slice(0, 32);
+        const name = pendingCategoryName.trim().slice(0, 32);
         if (!name) {
-          newCategoryInput.focus();
+          if (newCategoryInput) newCategoryInput.focus();
           return;
         }
         const existing = categories.find(category => category.toLocaleLowerCase() === name.toLocaleLowerCase());
@@ -720,9 +853,8 @@
           saveCategories();
         }
         selectedCategories.add(category);
-        newCategoryInput.value = "";
+        pendingCategoryName = "";
         renderNewTaskCategories();
-        newCategoryInput.focus();
       }
 
       function renderCategoryFilters() {
@@ -861,14 +993,6 @@
         saveTasks();
         render();
         input.focus();
-      });
-
-      createCategoryAction.addEventListener("click", addCategory);
-      newCategoryInput.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          addCategory();
-        }
       });
 
       filters.forEach(button => button.addEventListener("click", () => {
